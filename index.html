@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Town & Country Real Estate</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Libraries for Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <i class="fa-solid fa-city logo-icon"></i>
+                </div>
+                <h2>Town & Country</h2>
+                <span class="subtitle">Real Estate & Builders</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="dashboard-section">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-target="rentals-section">
+                    <i class="fa-solid fa-house-user"></i>
+                    <span>Rental Management</span>
+                </a>
+                <a href="#" class="nav-item" data-target="sales-section">
+                    <i class="fa-solid fa-house-chimney-window"></i>
+                    <span>House Sales</span>
+                </a>
+                <a href="#" class="nav-item" data-target="plots-section">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Plot Management</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Agency Top Banner -->
+            <div class="agency-top-banner">
+                <div class="banner-content">
+                    <h2 class="golden-text">Town & Country Real Estate and Builders</h2>
+                    <div class="banner-details">
+                        <span><i class="fa-solid fa-user-tie"></i> Muhammad Azam Chaudhry</span>
+                        <span><i class="fa-brands fa-whatsapp golden-text"></i> +92 335 1427141</span>
+                        <span><i class="fa-solid fa-location-dot"></i> New City Phase 2, Wah Cantt</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Header -->
+            <header class="top-header">
+                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="global-search" placeholder="Search houses, plots, or tenants...">
+                </div>
+                <div class="header-actions">
+                    <div class="notification-bell" id="notification-btn">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge" id="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=FFC107&color=4B0082" alt="Profile">
+                        <span>Admin</span>
+                    </div>
+                </div>
+                <!-- Notifications Dropdown -->
+                <div class="notifications-dropdown hidden" id="notifications-panel">
+                    <h3>Pending Payments</h3>
+                    <ul id="notifications-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Sections Container -->
+            <div class="sections-container">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="content-section active">
+                    <div class="section-header">
+                        <h1>Dashboard Overview</h1>
+                        <p>Welcome back! Here's what's happening today.</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-house-user"></i></div>
+                            <div class="stat-details">
+                                <h3>Total Rentals</h3>
+                                <p id="stat-rentals">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                            <div class="stat-details">
+                                <h3>Pending Rent</h3>
+                                <p id="stat-pending-rent">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-house-chimney"></i></div>
+                            <div class="stat-details">
+                                <h3>Houses for Sale</h3>
+                                <p id="stat-houses">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-map"></i></div>
+                            <div class="stat-details">
+                                <h3>Available Plots</h3>
+                                <p id="stat-plots">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts">
+                        <div class="chart-container">
+                            <h2>Overview Analytics</h2>
+                            <canvas id="dashboardChart"></canvas>
+                        </div>
+                        <div class="chart-container recent-activity">
+                            <h2>Recent Activity</h2>
+                            <ul class="activity-list" id="recent-activity-list">
+                                <!-- Populated closely to actual actions -->
+                                <li>No recent activity.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Rentals Section -->
+                <section id="rentals-section" class="content-section">
+                    <div class="section-header flex-between">
+                        <div>
+                            <h1>Rental Management</h1>
+                            <p>Manage tenants, track rent, and utilities bills.</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="exportData('rentals', 'pdf')"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                            <button class="btn btn-secondary" onclick="exportData('rentals', 'excel')"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                            <button class="btn btn-primary" onclick="openModal('rental-modal')"><i class="fa-solid fa-plus"></i> Add Tenant</button>
+                        </div>
+                    </div>
+                    
+                    <div class="cards-grid" id="rentals-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- House Sales Section -->
+                <section id="sales-section" class="content-section">
+                    <div class="section-header flex-between">
+                        <div>
+                            <h1>House Sale Management</h1>
+                            <p>Manage houses available for sale.</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="exportData('sales', 'pdf')"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                            <button class="btn btn-secondary" onclick="exportData('sales', 'excel')"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                            <button class="btn btn-primary" onclick="openModal('sale-modal')"><i class="fa-solid fa-plus"></i> Add House</button>
+                        </div>
+                    </div>
+                    
+                    <div class="cards-grid" id="sales-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Plots Section -->
+                <section id="plots-section" class="content-section">
+                    <div class="section-header flex-between">
+                        <div>
+                            <h1>Plot Management</h1>
+                            <p>Manage plot details, locations, and owners.</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="exportData('plots', 'pdf')"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                            <button class="btn btn-secondary" onclick="exportData('plots', 'excel')"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                            <button class="btn btn-primary" onclick="openModal('plot-modal')"><i class="fa-solid fa-plus"></i> Add Plot</button>
+                        </div>
+                    </div>
+                    
+                    <div class="cards-grid" id="plots-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Rental Modal -->
+    <div class="modal-overlay" id="rental-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Add New Tenant</h2>
+                <button class="close-modal" onclick="closeModal('rental-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="rental-form">
+                    <input type="hidden" id="rental-id">
+                    <div class="form-group">
+                        <label>Tenant Name</label>
+                        <input type="text" id="rental-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number (with country code e.g., 923...)</label>
+                        <input type="text" id="rental-mobile" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Rent (Rs)</label>
+                        <input type="number" id="rental-rent" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Water Bill (Rs)</label>
+                        <input type="number" id="rental-water" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Electricity Bill (Rs)</label>
+                        <input type="number" id="rental-electricity" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Status</label>
+                        <select id="rental-status">
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Tenant</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- House Sale Modal -->
+    <div class="modal-overlay" id="sale-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Add House Detail</h2>
+                <button class="close-modal" onclick="closeModal('sale-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="sale-form">
+                    <input type="hidden" id="sale-id">
+                    <div class="form-group">
+                        <label>Size (e.g., 5 Marla, 1 Kanal)</label>
+                        <input type="text" id="sale-size" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rooms</label>
+                        <input type="number" id="sale-rooms" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Floors</label>
+                        <input type="number" id="sale-floors" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Owner Contact (e.g., 923...)</label>
+                        <input type="text" id="sale-contact" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save House</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plot Modal -->
+    <div class="modal-overlay" id="plot-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Add Plot Detail</h2>
+                <button class="close-modal" onclick="closeModal('plot-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="plot-form">
+                    <input type="hidden" id="plot-id">
+                    <div class="form-group">
+                        <label>Location / Block</label>
+                        <input type="text" id="plot-location" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Street Number</label>
+                        <input type="text" id="plot-street" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Plot Number</label>
+                        <input type="text" id="plot-number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Area Size</label>
+                        <input type="text" id="plot-size" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Owner Contact (e.g., 923...)</label>
+                        <input type="text" id="plot-contact" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Plot</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
